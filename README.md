@@ -41,7 +41,8 @@ again makes `<print name> flats (2)`. The folder holds:
 - `preview/`: the same flats on white, smaller, for looking at;
 - `check/`: the check pictures from step 5;
 - `report.md`: what was read from the print, every warning, and the tag
-  each flat got and where it came from.
+  each flat got and where it came from (`report.json` holds the same for
+  programs).
 
 ## When a print is not converted
 
@@ -71,15 +72,20 @@ shows the version and build.
 
 ## Third-party software
 
-AutoPlate.exe carries:
+AutoPlate.exe carries the open-source software below. The licence texts are
+in the [licenses](licenses) folder.
 
-- [Poppler](https://poppler.freedesktop.org) 24.02.0, which draws the flats.
-  Poppler is free software under the GNU General Public License; its licence
-  text is inside the exe. The Windows build used is
+- [Poppler](https://poppler.freedesktop.org) 24.02.0, which draws the flats,
+  under the GNU General Public License (GPL-2.0, GPL-3.0). The Windows build
+  used is
   [poppler-windows 24.02.0-0](https://github.com/oschwartz10612/poppler-windows/releases/tag/v24.02.0-0),
-  and the source is at <https://poppler.freedesktop.org/poppler-24.02.0.tar.xz>.
-- [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/), under the GNU
-  Lesser General Public License v3.
-- [Python](https://www.python.org), [Pillow](https://python-pillow.org) and
-  [pypdf](https://github.com/py-pdf/pypdf), each under its own open-source
-  licence.
+  which also carries the libraries Poppler uses (FreeType, libpng, zlib,
+  LittleCMS, OpenJPEG, libtiff and others), each under its own licence.
+  Poppler's source is at <https://poppler.freedesktop.org/poppler-24.02.0.tar.xz>;
+  the build's sources are listed on its release page.
+- [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/) 6.12.1 and the Qt
+  libraries, under the GNU Lesser General Public License v3 (LGPL-3.0). Their
+  source is at <https://code.qt.io>.
+- [Python](https://www.python.org) 3.11 (PSF licence, `Python.txt`),
+  [Pillow](https://python-pillow.org) 13.0.0 (MIT-CMU, `Pillow.txt`) and
+  [pypdf](https://github.com/py-pdf/pypdf) 7.3.0 (BSD, `pypdf.txt`).
