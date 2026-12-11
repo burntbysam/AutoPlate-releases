@@ -1,0 +1,86 @@
+name: Publish AutoPlate.exe
+
+# This workflow lives in the public repository burntbysam/AutoPlate-releases,
+# on its branch "publish". It is kept in the private repository as
+# packaging/public-release.yml, and scripts/publish_release.py pushes it there
+# with each build.
+#
+# A session pushes a checked build to the branch "publish": the exe, its
+# update manifest and the release text. This puts them on the release that
+# installed copies check for updates. Nothing is built here.
+
+on:
+  push:
+    branches: [publish]
+
+permissions:
+  contents: write
+
+# One publish at a time, in the order pushed.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: windows-latest-build
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check the exe against its manifest
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, sys
+          manifest = json.load(open("latest.json", encoding="utf-8"))
+          data = open("AutoPlate.exe", "rb").read()
+          url = (f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+                 f"/releases/download/{os.environ['TAG']}/AutoPlate.exe")
+          problems = []
+          if hashlib.sha256(data).hexdigest() != manifest.get("sha256"):
+              problems.append("the checksum")
+          if len(data) != manifest.get("size"):
+              problems.append("the size")
+          if manifest.get("url") != url:
+              problems.append("the download address")
+          if problems:
+              sys.exit("not published: " + " and ".join(problems) + " do not match the manifest")
+          print(f"AutoPlate {manifest['version']}, build {manifest['build_id']}: ok")
+          PY
+
+      - name: Put the build on the release
+        id: put
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "AutoPlate for Windows (latest build)" \
+              --notes-file RELEASE.md --latest
+          else
+            gh release create "$TAG" --target main --title "AutoPlate for Windows (latest build)" \
+              --notes-file RELEASE.md --latest
+          fi
+          # The manifest goes first and comes back last, so that no installed
+          # copy is ever pointed at an exe that is not there yet.
+          gh release delete-asset "$TAG" latest.json --yes || true
+          gh release upload "$TAG" AutoPlate.exe --clobber
+          gh release upload "$TAG" latest.json --clobber
+
+      - name: Read it back
+        run: |
+          mkdir back
+          gh release download "$TAG" --dir back --pattern AutoPlate.exe --pattern latest.json
+          cmp back/AutoPlate.exe AutoPlate.exe
+          cmp back/latest.json latest.json
+
+      - name: If anything failed, offer no update
+        # Without its manifest the release offers nothing to installed copies:
+        # better than offering a build that did not arrive whole. Only once the
+        # release was touched: a build refused by the first check leaves the
+        # last good one in place.
+        if: failure() && steps.put.outcome != 'skipped'
+        run: gh release delete-asset "$TAG" latest.json --yes || true
