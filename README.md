@@ -32,14 +32,17 @@ is not code-signed. Click **More info**, then **Run anyway**.
    be the tag in the chart row.
 
 Each print gets a new folder inside the output folder, named
-`<print name> flats`. Nothing is ever overwritten: running the same print
-again makes `<print name> flats (2)`. The folder holds:
+`<print name> FLATS`. The print name stops before "SHT" and anything after
+it, so `T9000 REV 3 SHT 1 OF 1.pdf` gives `T9000 REV 3 FLATS`.
+Nothing is ever overwritten: running the same print again, or another sheet
+of the same drawing, makes `... FLATS (2)`. The folder holds:
 
 - one PNG per flat, named after its part number. Black where engraved,
   clear elsewhere. The image is the plate, edge to edge, at its full size
   (the size is stored in the file), with no border to delete;
 - `preview/`: the same flats on white, smaller, for looking at;
 - `check/`: the check pictures from step 5;
+- a copy of the PDF the flats came from, under its own name;
 - `report.md`: what was read from the print, every warning, and the tag
   each flat got and where it came from (`report.json` holds the same for
   programs).
